@@ -1,0 +1,51 @@
+%% ACM format -- compile with pdflatex/latexmk (Overleaf has acmart built in)
+\documentclass[sigconf]{acmart}
+\usepackage{booktabs}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\setcopyright{rightsretained}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmConference[CSEC303 Prefinal]{CSEC303: Digital Image Processing Prefinal Research Progress Report}{First Semester 2026--2027}{Naga City, Philippines}
+\acmISBN{}
+\acmDOI{}
+
+\begin{document}
+
+\title{Digital Image Analysis of Fresh and Formalin-Mixed Fruits Using RGB and HSV Color Segmentation}
+
+\author{Mark Christian Allyson C. Federio}
+\email{mfederio@adnu.edu.ph}
+\affiliation{\institution{Ateneo de Naga University}\city{Naga City}\country{Philippines}}
+
+\author{John Benedict P. Baladia}
+\email{jbaladia@adnu.edu.ph}
+\affiliation{\institution{Ateneo de Naga University}\city{Naga City}\country{Philippines}}
+
+\begin{abstract}
+Visual freshness can be faked, and local concern about formalin-treated produce raises the question of whether simple, interpretable image analysis can tell treated and untreated fruit apart. Using the FruitVision dataset, we processed 6,976 original Fresh and Formalin-mixed images of apples, bananas, grapes, mangoes, and oranges with an OpenCV pipeline that compares RGB-distance and HSV-saturation Otsu segmentation and extracts 16 color features per image. HSV-saturation segmentation was the more robust method: no HSV masks were flagged, whereas RGB-distance masks failed on 98\% of grape images because of non-uniform backgrounds. Mann--Whitney tests with Cliff's $\delta$ show significant Fresh vs.\ Formalin-mixed differences in 13--16 of 16 features per fruit, with medium or large effects in 4--8 features for banana, grape, mango, and orange. However, the direction of effects is inconsistent across fruits, and background pixels that contain no fruit also differ strongly between classes (e.g., banana $\delta=-0.75$ in background brightness). After stratifying by capture source and normalizing by background color, banana's differences vanish while grape's chromaticity shift persists. We conclude that the dataset's color differences are partly confounded with acquisition conditions and outline ground-truth segmentation and stricter controls for the final study.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10010147.10010178.10010224</concept_id>
+<concept_desc>Computing methodologies~Computer vision</concept_desc>
+<concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010147.10010178.10010224.10010245</concept_id>
+<concept_desc>Computing methodologies~Computer vision problems</concept_desc>
+<concept_significance>300</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Computing methodologies~Computer vision}
+\ccsdesc[300]{Computing methodologies~Computer vision problems}
+
+\keywords{Digital Image Processing, OpenCV, Color Segmentation, RGB, HSV, Food Safety, Formalin Detection}
+
+\maketitle
+
+\input{body}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

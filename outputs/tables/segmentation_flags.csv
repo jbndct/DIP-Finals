@@ -1,0 +1,11 @@
+method,fruit,low_iou,ok
+HSV,apple,0,1408
+HSV,banana,0,1409
+HSV,grape,0,1380
+HSV,mango,0,1379
+HSV,orange,0,1400
+RGB,apple,72,1336
+RGB,banana,32,1377
+RGB,grape,1355,25
+RGB,mango,0,1379
+RGB,orange,0,1400

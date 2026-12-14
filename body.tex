@@ -1,0 +1,389 @@
+%% ------------------------------------------------------------------
+%% body.tex -- shared by main.tex (acmart / ACM format) and preview.tex
+%% Sections 1-3 are the midterm manuscript text (typos fixed, [? ] citations
+%% filled in, and outdated "prototype" statements updated).
+%% ------------------------------------------------------------------
+
+\section{Introduction}
+\subsection{Background of the Study}
+Food safety and authenticity in commercial agricultural trade is critical to establish consumer trust. Public concerns frequently arise about the unauthorised use of chemical preservatives, such as formalin, to improve and extend the visual freshness of perishable produce. In local retail markets, while formalin-induced chemical treatment in seafood preservation is documented, knowing whether similar chemical applications affect fruit quality remains a challenge without specific laboratory testing~\cite{gma2018}.
+
+Because consumers mainly rely on visual appearance, there is a need to investigate whether non-destructive tools such as optical checking can detect the subtle surface changes between normal and formalin-applied fruits. Digital Image Processing (DIP) provides a non-destructive, non-invasive methodology to evaluate these produces. By using color distribution across RGB and HSV color spaces, classic computer vision can establish whether formalin-applied fruits exhibit distinct optical signatures compared to untreated fruits.
+
+\subsection{Problem Context}
+Verifying whether retail produce has been treated with chemical preservatives remains a practical challenge for non-laboratory inspection. Standard verification methods reliant on laboratory testing and chemical reagents are destructive to fruit samples, expensive, and require considerable time and effort, limiting their practicality for rapid screening at busy market collection points. Since chemical preservatives such as formalin do not necessarily produce obvious morphological defects or structural damage on fruit skin, inspectors are left relying on subtle visual surface appearance with the naked eye alone. This creates a need to investigate whether non-invasive and non-destructive methods can identify these subtle differences.
+
+\subsection{Research Motivation and Gap}
+Digital Image Processing (DIP) provides a fast, non-invasive, and low-cost methodology to analyze surface light reflectance and color distribution without damaging samples. While modern computer vision research frequently applies ``black-box'' deep learning models to produce classification, these models often fail to explain which specific physical features are changing.
+
+A significant research gap exists in systematically evaluating whether classical, interpretable DIP color space metrics (such as evaluation across RGB and HSV color spaces) can reveal statistically significant optical differences between fresh and formalin-mixed produce categories. Investigating these low-level color metrics establishes an empirical basis for assessing the feasibility of image-based chemical screening.
+
+\subsection{Research Questions}
+To investigate the feasibility of optical color analysis, this study addresses the following research questions:
+\begin{itemize}
+\item \textbf{RQ1:} How do RGB-distance background segmentation and HSV Saturation-based Otsu thresholding compare in isolating fruit regions from non-uniform backgrounds?
+\item \textbf{RQ2:} Are there statistically significant differences in extracted color features (RGB channels, normalized chromaticity, circular hue, saturation) between fresh and formalin-mixed fruit images across the selected fruit types?
+\item \textbf{RQ3:} What effect size do observed color differences demonstrate when evaluated using non-parametric statistical metrics?
+\end{itemize}
+
+\subsection{Objectives}
+The general objective of this research is to design and evaluate an OpenCV processing pipeline that quantifies and compares color distribution features between fresh and formalin-mixed fruits. Specifically, the study aims to:
+\begin{enumerate}
+\item Implement and evaluate two classical segmentation approaches (RGB-distance vs.\ HSV Saturation thresholding) using OpenCV.
+\item Extract low-level color metrics, including channel statistics, normalized chromaticity, circular hue parameters, and hue histograms from segmented fruit regions.
+\item Perform non-parametric statistical comparisons (Mann--Whitney U tests) and effect size measurements (Cliff's delta) to determine color feature separability.
+\end{enumerate}
+
+\subsection{Significance of the Study}
+This research provides actionable insights into the practical capabilities and limitations of non-destructive optical inspection in food quality verification. Specifically, the study benefits:
+\begin{itemize}
+\item \textbf{Consumers and Local Market Inspectors:} By investigating whether basic digital image capturing can detect chemical contamination traces, this work establishes an initial empirical baseline toward low-cost, portable screening tools for local market monitoring.
+\item \textbf{Computer Vision Researchers:} This study offers a direct, interpretable benchmark comparing RGB distance thresholding and HSV saturation-based segmentation on agricultural produce, demonstrating how low-level color space metrics perform without relying on resource-heavy deep learning architectures.
+\item \textbf{Agricultural and Food Safety Stakeholders:} The methodology provides a transparent, non-destructive testing protocol that quantifies surface color distribution, helping stakeholders understand how chemical treatments alter optical features across different fruit types.
+\end{itemize}
+
+\subsection{Scope and Limitations}
+This study is specifically designed around the following boundaries:
+\begin{itemize}
+\item \textbf{Dataset Boundaries:} The scope is restricted to two specific categories---Fresh and Formalin-mixed---across five fruit types (apple, banana, grape, mango, and orange) sourced from the FruitVision dataset. Rotten fruit classes and synthetic image augmentations are explicitly excluded to prevent artificial color distortion.
+\item \textbf{Technical Scope:} The methodology focuses strictly on classical Digital Image Processing (DIP) techniques implemented in Python using OpenCV. Machine learning, deep learning architectures (e.g., YOLO, CNNs), and generative AI models are outside the scope of this phase.
+\item \textbf{Analytical Focus:} The study measures and compares extracted color features (RGB channel values, normalized chromaticity, circular hue parameters, and saturation metrics) using non-parametric statistical tests (Mann--Whitney U) and effect size measurements (Cliff's delta). It does not attempt automated predictive classification.
+\item \textbf{Environmental Confounders:} Image capture variations, such as inconsistent ambient lighting and differences in mobile camera sensors present in the original dataset, are recognized as inherent environmental confounders that may influence observed color values.
+\end{itemize}
+
+\section{Review of Related Literature}
+\subsection{Computer Vision in Food Quality Inspection}
+Optical inspection using computer vision has gained wide adoption in agricultural processing~\cite{brosnan2004}. Digital color analysis provides a non-invasive means of assessing ripeness, defects, and surface contamination without physical sample destruction~\cite{cubero2011}.
+
+\section{Methodology}
+\subsection{Research Design}
+This study uses a quantitative, comparative image-analysis design. Two color-segmentation approaches, RGB-based and HSV-based, will be applied to the same set of fruit images. Color features will then be extracted from the segmented fruit regions and compared between the Fresh and Formalin-mixed categories of the dataset. The unit of analysis is the segmented fruit region of a single image. The study uses classical digital image processing only. No machine-learning or deep-learning classifier is trained.
+
+\subsection{Dataset}
+Images are taken from the FruitVision dataset, Version 2, published on Mendeley Data~\cite{fruitvision}. Table~\ref{tab:dataset-char} summarizes its characteristics. The study uses only original, unaugmented images belonging to the Fresh and Formalin-mixed classes of the five fruits.
+
+\begin{table}[t]
+\caption{Dataset characteristics}
+\label{tab:dataset-char}
+\small
+\begin{tabular}{p{0.24\columnwidth}p{0.68\columnwidth}}
+\toprule
+Attribute & Description \\
+\midrule
+Source & FruitVision, Mendeley Data V2, DOI 10.17632/xkbjx8959c.2 \\
+Fruit types & Apple, banana, grape, mango, orange \\
+Categories & Fresh, Rotten, Formalin-mixed \\
+Total images & 10,154 original; 81,232 including augmentation \\
+Image type & RGB color photographs captured with smartphones \\
+File format & JPEG \\
+Resolution & Varies by capture device; all images are resized to a maximum side of 512 px during preprocessing \\
+Labeling & Categories assigned by the dataset authors with the assistance of agricultural experts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Inclusion criteria.} Original (non-augmented) images belonging to the Fresh and Formalin-mixed categories of all five fruit types. After extraction, 6,976 images met these criteria (Table~\ref{tab:dataset}).
+
+\textbf{Exclusion criteria.} (1) Images in the Rotten category, because the research questions concern only Fresh and Formalin-mixed fruit. (2) Augmented images, because the dataset's augmentations include brightness adjustment and Gaussian noise addition~\cite{fruitvision}, which change pixel color values and would confound color measurement. (3) Unreadable files.
+
+\begin{table}[t]
+\caption{Original images retained after inclusion and exclusion}
+\label{tab:dataset}
+\begin{tabular}{lrr}
+\toprule
+Fruit & Fresh & Formalin-mixed \\
+\midrule
+Apple & 765 & 643 \\
+Banana & 749 & 660 \\
+Grape & 770 & 610 \\
+Mango & 763 & 616 \\
+Orange & 753 & 647 \\
+\midrule
+Total & 3,800 & 3,176 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sampling.} The midterm prototype drew a fixed number of images at random per fruit-and-category group (100 per group, 1,000 in total, fixed seed 42). For the prefinal experiments the sample size was increased to all 6,976 retained images (no subsampling), so the design is no longer balanced across classes (Table~\ref{tab:dataset}); the fixed seed is retained for reproducibility.
+
+\textbf{Licensing.} The dataset is publicly available on Mendeley Data and is cited according to the repository's citation instructions.
+
+\subsection{Image Acquisition}
+No new images are captured. According to the dataset authors, the images were collected from April 18 to July 31, 2024, using three different mobile phone cameras~\cite{fruitvision}. Lighting, distance, and background were therefore not controlled by the researchers. Because of this, acquisition conditions are treated as a possible confounding variable (Section~\ref{sec:method-limits}).
+
+\subsection{Processing Pipeline}
+Figure~\ref{fig:pipeline} shows the processing pipeline. It is implemented in Python using OpenCV~\cite{opencv} (version 5.0.0), NumPy, pandas, SciPy, and Matplotlib, and was executed in a Jupyter notebook. Table~\ref{tab:opencv} lists each OpenCV operation and its purpose.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline_apple_formalin.png}
+\caption{Processing pipeline output for one Formalin-mixed apple: original, blurred, saturation channel, RGB-distance mask, HSV-saturation mask, and segmented fruit.}
+\label{fig:pipeline}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{OpenCV techniques and their purpose}
+\label{tab:opencv}
+\small
+\begin{tabular}{p{0.16\textwidth}p{0.42\textwidth}p{0.34\textwidth}}
+\toprule
+Stage & Technique (OpenCV) & Purpose \\
+\midrule
+Image input & \texttt{cv2.imread} & Load each image as an 8-bit BGR array. \\
+Preprocessing & \texttt{cv2.resize} (INTER\_AREA), max side 512 px & Standardize scale across capture devices and reduce computation. \\
+Noise reduction & \texttt{cv2.GaussianBlur}, $5\times5$ kernel & Suppress sensor noise before thresholding. \\
+RGB analysis & Per-channel statistics & Describe raw color in the device color space. \\
+Color-space conversion & \texttt{cv2.cvtColor} (BGR$\to$HSV) & Separate hue (chromatic content) from value (brightness). \\
+Segmentation A (RGB) & Euclidean distance to estimated background color + Otsu threshold & Separate fruit from background in RGB space. \\
+Segmentation B (HSV) & Otsu threshold on the saturation channel & Separate fruit from background in HSV space. \\
+Morphology & \texttt{cv2.morphologyEx}: opening (1 iteration), closing (2 iterations), elliptical $7\times7$ kernel & Remove small specks and fill holes in the mask. \\
+Region selection & \texttt{cv2.findContours}, \texttt{cv2.drawContours} & Keep contours covering at least 1\% of the image area; fill them to form the final mask. \\
+Feature extraction & Masked pixel statistics & Compute color features inside the fruit region only. \\
+Measurement & Mask-area ratio, IoU & Check segmentation quality and agreement. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The image processing methodology is structured as follows:
+\begin{enumerate}
+\item \textbf{Image Input \& Rescaling:} Images are loaded via OpenCV (\texttt{cv2.imread}) and resized maintaining aspect ratio to a maximum dimension of 512 pixels using \texttt{cv2.INTER\_AREA} interpolation.
+\item \textbf{Noise Reduction:} A Gaussian filter with kernel size $5\times5$ ($\sigma=0$) is applied to smooth high-frequency sensor noise.
+\item \textbf{Segmentation Method A (RGB Distance):} Background color is estimated from the median pixel values along a 10-pixel image border. Euclidean distance in RGB space from this estimated background is computed, normalized to $[0,255]$, and thresholded using Otsu's algorithm.
+\item \textbf{Segmentation Method B (HSV Saturation):} The blurred image is converted to HSV space (\texttt{cv2.COLOR\_BGR2HSV}). Otsu thresholding is applied to the Saturation ($S$) channel, with automatic polarity inversion if border pixels exhibit high saturation.
+\item \textbf{Morphological Cleaning:} Binary masks undergo morphological Opening (ellipse kernel $7\times7$, 1 iteration) and Closing (2 iterations) to fill interior holes and disconnect extraneous background noise.
+\item \textbf{Feature Extraction:} Masked fruit regions are evaluated for:
+\begin{itemize}
+\item RGB channel means and standard deviations.
+\item Normalized chromaticity ($r=R/(R+G+B)$, $g$, $b$).
+\item Circular Mean Hue ($\mu_H$) and Circular Variance ($V_H$) for pixels with Saturation $S\ge30$.
+\item 18-bin normalized Hue histograms.
+\end{itemize}
+\end{enumerate}
+
+\subsection{Color Segmentation}
+Both methods produce a binary mask $M$ of the fruit region. Each method estimates the background from a 10-pixel border around the image. This relies on the assumption that the fruit lies inside the frame and the border is mostly background.
+
+\textbf{Method A: RGB distance segmentation.} The background color $\mathbf{b}$ is the per-channel median of the border pixels. For each pixel $\mathbf{p}=(R,G,B)$ the Euclidean distance
+\begin{equation}
+d(\mathbf{p})=\lVert\mathbf{p}-\mathbf{b}\rVert_2
+\end{equation}
+is computed and rescaled to $[0,255]$. Otsu's method~\cite{otsu1979} then chooses the threshold that separates fruit (large distance) from background (small distance).
+
+\textbf{Method B: HSV saturation segmentation.} The preprocessed image is converted to HSV, and Otsu's method is applied to the saturation channel $S$. If the median saturation of the border is above the threshold, the mask is inverted, so the fruit is always the foreground. This method assumes that the fruit is more saturated than the background.
+
+Morphological opening and closing are then applied to both masks, and contours smaller than 1\% of the image area are discarded.
+
+\subsection{Feature Extraction}
+Features are computed from the un-blurred resized image, using only the pixels inside the final mask. They are listed in Table~\ref{tab:features}. Hue is an angle, so its arithmetic mean is undefined at the $0^\circ/360^\circ$ boundary, where red hues lie. Hue is therefore summarized with circular statistics. With each OpenCV hue value $h_i\in[0,179]$ converted to an angle $\theta_i=2h_i\cdot\pi/180$,
+\begin{align}
+\bar s&=\tfrac1n\sum_i\sin\theta_i, & \bar c&=\tfrac1n\sum_i\cos\theta_i,\\
+\bar H_c&=\operatorname{atan2}(\bar s,\bar c), & \bar R_H&=\sqrt{\bar s^2+\bar c^2}.
+\end{align}
+Hue statistics use only pixels with $S\ge30$, because hue is unstable for nearly gray pixels.
+
+\begin{table}[t]
+\caption{Extracted color features}
+\label{tab:features}
+\small
+\begin{tabular}{p{0.3\columnwidth}p{0.62\columnwidth}}
+\toprule
+Feature & Definition \\
+\midrule
+$\bar R,\bar G,\bar B$; $\sigma_R,\sigma_G,\sigma_B$ & Mean and standard deviation of each RGB channel \\
+$\bar r,\bar g,\bar b$ & Mean normalized chromaticity, e.g.\ $r=R/(R+G+B)$, which reduces the effect of illumination intensity \\
+$\bar H_c$ & Circular mean hue \\
+$V_H$ & Circular hue variance, $1-\bar R_H$ \\
+$\bar S,\sigma_S;\ \bar V,\sigma_V$ & Mean and standard deviation of saturation and value \\
+Low-saturation fraction & Fraction of fruit pixels with $S<30$ \\
+Hue histogram & 18-bin normalized histogram ($10^\circ$ bins) \\
+Mask-area ratio & Fruit pixels divided by total image pixels \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experimental Comparison}
+The study compares two segmentation approaches: RGB distance with Otsu (Method A) and HSV saturation with Otsu (Method B). Both are applied to every image, and the full feature set is extracted from each resulting mask. This makes it possible to evaluate (1) which segmentation method isolates the fruit more reliably for each fruit type, and (2) whether the Fresh versus Formalin-mixed comparison changes depending on the segmentation method.
+
+\subsection{Evaluation Strategy}
+\textbf{Segmentation quality.} The dataset provides no ground-truth masks, so segmentation is evaluated in three ways. (1) Agreement: the intersection over union between the two masks,
+\begin{equation}
+\mathrm{IoU}(M_A,M_B)=\frac{|M_A\cap M_B|}{|M_A\cup M_B|}.
+\end{equation}
+(2) Coverage check: a mask is flagged as failed if its area ratio is below 0.02 or above 0.95. (3) Visual inspection: the images with the lowest IoU in each fruit type are reviewed manually to decide which method failed. A method found to fail in this review is excluded from the statistical comparison for the affected images. In the experiments, this rule is applied to RGB masks whose IoU with the HSV mask is below 0.5.
+
+\textbf{Fresh versus Formalin-mixed comparison.} For each fruit type, segmentation method, and feature, the two categories are compared using the two-sided Mann--Whitney $U$ test~\cite{mann1947}. This test was chosen because it does not assume normally distributed features. Effect size is reported as Cliff's delta~\cite{cliff1993},
+\begin{equation}
+\delta=\frac{2U}{n_1 n_2}-1,
+\end{equation}
+where positive values mean that Formalin-mixed images tend to have higher values. $|\delta|$ is interpreted as negligible ($<0.147$), small ($<0.33$), medium ($<0.474$), or large ($\ge0.474$)~\cite{romano2006}. Because 16 features are tested for each fruit and method combination, $p$-values are adjusted with the Holm--Bonferroni procedure~\cite{holm1979} at $\alpha=0.05$.
+
+\textbf{Outputs.} The pipeline produces processing panels for each image (original, blurred, saturation channel, both masks, segmented fruit), feature tables in CSV format, effect-size heatmaps, box plots, and mean hue histograms for each category.
+
+\subsection{Reproducibility}
+All parameters are fixed in a single configuration cell of the Jupyter notebook: maximum side 512 px, Gaussian kernel $5\times5$, morphology kernel $7\times7$, minimum object area 1\%, hue saturation cutoff 30, 18 hue bins, $\alpha=0.05$, and random seed 42. The notebook saves the configuration and all outputs to a single archive.
+
+\subsection{Methodological Limitations}
+\label{sec:method-limits}
+Formalin is not directly visible in an image. This study only tests whether the Fresh and Formalin-mixed categories of the dataset differ in measured color features. It does not detect formalin or measure its concentration. Because the images were taken with different devices under uncontrolled lighting~\cite{fruitvision}, differences between categories may reflect acquisition conditions as well as treatment. Both segmentation methods assume a relatively uniform background that contrasts with the fruit, so performance may drop for small fruit or backgrounds with uneven shading.
+
+
+\section{Research Progress Since the Midterm}
+\label{sec:progress}
+The midterm paper was a proposal with a 100-images-per-group prototype. Since then we:
+\begin{enumerate}
+\item \textbf{Scaled to the full dataset:} all 6{,}976 eligible images (Table~\ref{tab:dataset}) were processed with both segmentation methods (13{,}952 masks), instead of 1{,}000 images.
+\item \textbf{Executed the full statistical comparison:} 16 features $\times$ 5 fruits $\times$ 2 methods, with Mann--Whitney $U$, Cliff's $\delta$, and Holm correction, plus effect-size heatmaps, box plots, and hue histograms.
+\item \textbf{Evaluated segmentation} with IoU, coverage flags, and manual review of the lowest-agreement images (Section~\ref{sec:seg}).
+\item \textbf{Added three confound analyses} not in the midterm plan: a background (non-fruit) comparison, a capture-source stratified comparison, and a background-normalized feature comparison (Section~\ref{sec:confound}). These were motivated by early results showing large class differences that looked too strong to be purely chemical.
+\end{enumerate}
+
+\section{Preliminary Results}\label{sec:results}
+\subsection{Segmentation: RGB vs.\ HSV (RQ1)}
+\label{sec:seg}
+Table~\ref{tab:seg} and Figure~\ref{fig:iou} summarize segmentation. HSV saturation produced no coverage-flagged masks for any fruit. RGB distance was unreliable for grapes: 97.7\% (Formalin-mixed) and 98.6\% (Fresh) of grape RGB masks were flagged, with mean RGB--HSV IoU of only 0.16--0.20; no grape RGB masks passed, so RGB statistics for grapes cannot be computed. For apples, 8.9\% of Fresh RGB masks were flagged. For banana, mango, and orange, the two methods agreed well (mean IoU 0.90--0.95).
+
+\begin{table}[t]
+\caption{Segmentation summary: mean RGB--HSV IoU and fraction of RGB masks flagged (coverage or IoU$<$0.5). HSV flagged fraction was 0 for all groups.}
+\label{tab:seg}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Fruit & Class & $n$ & Mean IoU & RGB flagged \\
+\midrule
+Apple & Fresh & 765 & 0.841 & 8.9\% \\
+ & Formalin & 643 & 0.880 & 0.6\% \\
+Banana & Fresh & 749 & 0.901 & 0.0\% \\
+ & Formalin & 660 & 0.926 & 4.8\% \\
+Grape & Fresh & 770 & 0.198 & 98.6\% \\
+ & Formalin & 610 & 0.163 & 97.7\% \\
+Mango & Fresh & 763 & 0.923 & 0.0\% \\
+ & Formalin & 616 & 0.911 & 0.0\% \\
+Orange & Fresh & 753 & 0.949 & 0.0\% \\
+ & Formalin & 647 & 0.946 & 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/iou_boxplot.png}
+\caption{Per-fruit agreement (IoU) between the RGB and HSV masks.}
+\label{fig:iou}
+\end{figure}
+
+Manual review of the lowest-IoU images (Figure~\ref{fig:lowiou}) shows the cause. In the grape and apple examples the background is not uniform (illumination gradient/vignetting or a second surface at the frame edge), so the border-median color is a poor background model and the RGB-distance mask absorbs a large part of the background, while the HSV mask follows the fruit. Within this limited review, HSV is the correct mask in the cases inspected. We have not yet reviewed enough images to call the HSV masks accurate overall (Section~\ref{sec:limits}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/lowiou_grape.png}\\[2pt]
+\includegraphics[width=\textwidth]{figures/lowiou_apple.png}
+\caption{Lowest-IoU cases. Top: Formalin-mixed grape (IoU 0.09). Bottom: Fresh apple (IoU 0.14). The RGB-distance mask leaks into the background; the HSV mask follows the fruit.}
+\label{fig:lowiou}
+\end{figure*}
+
+\subsection{Fresh vs.\ Formalin-mixed Color Features (RQ2, RQ3)}
+Using HSV masks on all images, 13--16 of 16 features differ significantly (Holm $p<0.05$) per fruit (Table~\ref{tab:stats}). This is expected with 600--770 images per group and by itself says little. Effect sizes are more informative: banana, grape, and mango each have 8 features with medium or large $|\delta|$, orange has 4, and apple only 1. RGB segmentation gives similar counts where it is valid (apple 2, banana 8, mango 8, orange 3).
+
+The \emph{direction} of the differences is not consistent across fruits (Figure~\ref{fig:heat}). For mean value $\bar V$, the Cliff's $\delta$ is $-0.79$ for banana (formalin darker) but $+0.46$ for grape and $+0.27$ for apple. Grape shows a large shift of circular mean hue ($\delta=-0.72$) and a medium-to-large chromaticity shift (e.g.\ $\bar g$: $-0.55$, $\bar b$: $+0.41$). A single formalin signature shared by all fruits is not apparent.
+
+\begin{table}[t]
+\caption{Features (of 16) with Holm-significant differences, and with significant medium/large effect, HSV vs.\ RGB masks (all valid images).}
+\label{tab:stats}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{HSV mask} & \multicolumn{2}{c}{RGB mask} \\
+Fruit & Sig. & Med+ & Sig. & Med+ \\
+\midrule
+Apple & 14 & 1 & 14 & 2 \\
+Banana & 16 & 8 & 13 & 8 \\
+Grape & 15 & 8 & -- & -- \\
+Mango & 14 & 8 & 12 & 8 \\
+Orange & 13 & 4 & 13 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/heatmap_hsv.png}
+\caption{Cliff's $\delta$ (Formalin-mixed vs.\ Fresh) for 16 features and 5 fruits, HSV segmentation. Asterisks mark Holm-significant results.}
+\label{fig:heat}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/hue_hist.png}
+\caption{Mean normalized hue histograms by fruit and class (HSV masks, pixels with $S\ge30$).}
+\label{fig:hue}
+\end{figure*}
+
+\subsection{Acquisition-Confound Analysis}
+\label{sec:confound}
+Because lighting and camera were not controlled, we tested whether the \emph{background}, which contains no fruit and no formalin, also differs between classes.
+
+\textbf{Background differences.} Background brightness differs strongly between classes for banana ($\delta=-0.75$; median background $V$ 251 for Fresh vs.\ 156 for Formalin-mixed), grape ($+0.65$), and mango ($-0.64$) (Table~\ref{tab:bg}). All 7 background features differ significantly for apple, banana, grape, and mango. Fruit brightness also tracks background brightness (Spearman $\rho=0.72$ for banana, 0.55 for grape). Banana's fruit-color differences are therefore likely, at least in part, a lighting effect.
+
+\textbf{Capture-source structure.} File-name patterns (a proxy for phone/messaging-app export) are class-exclusive for every fruit except one shared pattern, \texttt{msg\#-\#}, present in both classes (apple 607/451, banana 477/418, grape 753/474, mango 226/128, orange 508/256 Fresh/Formalin). Class and capture source are thus partly confounded.
+
+\textbf{Stratified comparison.} Restricting to the shared source (HSV masks) changes effects in both directions (Table~\ref{tab:strat}). Grape effects \emph{strengthen} ($\bar H_c$ $\delta$: $-0.72\to-0.92$; $\bar g$: $-0.55\to-0.95$), whereas mango's $\bar V$ flips sign ($+0.19\to-0.69$) and banana's $\bar V$ shrinks ($-0.79\to-0.64$). Background differences remain large inside the shared source for banana, grape, and mango (7, 6, and 7 of 7 background features with medium/large effect), so stratifying removes the export pipeline explanation but not lighting.
+
+\textbf{Background-normalized features.} Dividing each fruit channel by its image's background channel (a von Kries-style correction) and restricting to the shared source leaves 0 medium/large effects for apple and banana, but 5 for grape, 3 for mango, and 3 for orange (of 7). Banana's apparent difference disappears after correction, while grape's chromaticity shift persists ($\bar g_n$: $-0.95$, $\bar b_n$: $+0.81$ in the shared source).
+
+\begin{table}[t]
+\caption{Background (non-fruit) brightness: Cliff's $\delta$ for $\bar V_{bg}$ (Formalin vs.\ Fresh) and number of the 7 background features with medium/large effect; all images.}
+\label{tab:bg}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Fruit & $\delta(\bar V_{bg})$ & Med+ (of 7) & $\rho(V_{bg},V_{fruit})$ \\
+\midrule
+Apple & $-0.19$ & 0 & 0.11 \\
+Banana & $-0.75$ & 7 & 0.72 \\
+Grape & $+0.65$ & 6 & 0.55 \\
+Mango & $-0.64$ & 4 & 0.03 \\
+Orange & $-0.24$ & 0 & 0.27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{Cliff's $\delta$ of key HSV-mask features: all images / shared capture source only.}
+\label{tab:strat}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Feature & Apple & Banana & Grape & Mango & Orange \\
+\midrule
+$\bar H_c$ & .21/.14 & $-$.30/$-$.29 & $-$.72/$-$.92 & $-$.34/$-$.07 & .37/.23 \\
+$\bar g$ & .23/.16 & $-$.56/$-$.43 & $-$.55/$-$.95 & $-$.52/$-$.25 & .38/.25 \\
+$\bar b$ & .04/.09 & .51/.31 & .41/.80 & .60/.76 & $-$.13/.25 \\
+$\bar S$ & $-$.14/$-$.16 & $-$.47/$-$.26 & $-$.36/$-$.74 & $-$.63/$-$.77 & .01/$-$.29 \\
+$\bar V$ & .27/.24 & $-$.79/$-$.64 & .46/.70 & .19/$-$.69 & .09/.02 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Preliminary Discussion}
+\textbf{RQ1.} HSV saturation with Otsu was the more robust segmentation: it produced no flagged masks and followed the fruit in every low-agreement case we inspected, while RGB distance failed on almost all grapes and on a minority of apples. The failures trace to the assumption that the 10-pixel border median represents a uniform background. This matches the limitation stated in Section~\ref{sec:method-limits} and is now quantified. The conclusion rests on agreement statistics and manual review, not ground-truth masks.
+
+\textbf{RQ2.} Yes, in the narrow statistical sense: nearly all features differ significantly between classes. But the differences are inconsistently signed across fruits, large in the non-fruit background for three of five fruits, and sensitive to capture-source stratification. We therefore cannot attribute the differences to formalin. The most defensible reading is that the dataset's class labels are partly entangled with acquisition conditions.
+
+\textbf{RQ3.} Effect sizes are mostly small-to-medium for apple and orange and medium-to-large for banana, grape, and mango. After illumination-related controls, banana's effect largely disappears, apple's remains small, and grape (chromaticity and hue) retains large effects. Grape is the strongest candidate for a real color difference, though it could still reflect variety, ripeness, or camera white balance, which we cannot separate here.
+
+\textbf{Relation to the literature.} Color features are routinely used for quality grading~\cite{brosnan2004,cubero2011}; our results add a caution that, for a crowdsourced-style dataset with uncontrolled capture, class-wise color differences must be checked against background statistics before being interpreted as properties of the produce.
+
+\section{Limitations and Remaining Work}
+\label{sec:limits}
+\textbf{Limitations.} (1) Formalin is not visible in an image; we test dataset labels, not chemical presence or concentration. (2) No ground-truth masks, so segmentation quality is inferred from agreement and limited manual review. (3) Capture source is approximated from file names, and the shared-source subset is smaller (e.g.\ mango 226/128). (4) RGB distance is unusable for grapes, so method comparison on grapes is one-sided. (5) With $n>600$ per group, $p$-values are uninformative; we rely on effect sizes. (6) Background normalization assumes the border reflects the scene illuminant.
+
+\textbf{Remaining work before the Final Examination.}
+\begin{enumerate}
+\item Hand-annotate a small random subset of masks per fruit (e.g.\ 30--50) to compute IoU against ground truth for both methods.
+\item Improve RGB segmentation with a non-uniform background model (e.g.\ large-kernel blur, per-image gradient fit, or GrabCut initialized from the HSV mask) and re-test RQ1 fairly.
+\item Extend source control: finer grouping of capture sources, matched sampling within source, and sensitivity analysis to the illumination correction.
+\item Review the hue histograms and box plots quantitatively (e.g.\ histogram distances), and investigate grape's persistent chromaticity shift.
+\item Expand the literature review with additional sources on illumination-robust color analysis.
+\item Finalize the manuscript, LaTeX source, and executed notebook.
+\end{enumerate}
+

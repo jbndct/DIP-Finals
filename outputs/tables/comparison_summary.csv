@@ -1,0 +1,10 @@
+method,fruit,features_tested,significant,significant_medium_or_large
+HSV,apple,16,14,1
+HSV,banana,16,16,8
+HSV,grape,16,15,8
+HSV,mango,16,14,8
+HSV,orange,16,13,4
+RGB,apple,16,14,2
+RGB,banana,16,13,8
+RGB,mango,16,12,8
+RGB,orange,16,13,3
